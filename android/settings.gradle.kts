@@ -15,11 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "VSCodroid"
+rootProject.name = "VSCodroid-Chroot"
 include(":app")
-
-// On-demand toolchain asset packs (Play Asset Delivery)
-include(":toolchain_ruby")
-include(":toolchain_java")
-include(":toolchain_cpp")
-include(":toolchain_codex")

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Vertical, not a FrameLayout: the key row has to take height away from the WebView
+    rather than sit on top of it, or it covers the bottom of the page.
+-->
+<com.vscodroid.keyboard.BackObserverLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/webViewContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <WebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Extra key row: Tab, Esc, Ctrl, Alt, Shift, trackpad, brackets, etc. Shown with the soft keyboard. -->
+    <com.vscodroid.keyboard.ExtraKeyRow
+        android:id="@+id/extraKeyRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone" />
+
+</com.vscodroid.keyboard.BackObserverLayout>
