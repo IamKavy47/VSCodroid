@@ -19,3 +19,20 @@ jobs:
         with:
           name: app-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+  # TEMPORARY: regenerates gradle/verification-metadata.xml for the reduced dependency set
+  # and uploads it for review. Not committed automatically. Remove once the file is updated.
+  regen-hashes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --write-verification-metadata sha256 assembleDebug --no-daemon
+        working-directory: android
+      - run: git diff --stat -- android/gradle/verification-metadata.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verification-metadata
+          path: android/gradle/verification-metadata.xml
