@@ -31,7 +31,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --write-verification-metadata sha256 assembleDebug --no-daemon
         working-directory: android
-      - run: git diff --stat -- android/gradle/verification-metadata.xml
+      - run: |
+          echo '=====DIFF-BEGIN====='
+          git diff -U0 -- android/gradle/verification-metadata.xml
+          echo '=====DIFF-END====='
       - uses: actions/upload-artifact@v4
         with:
           name: verification-metadata
