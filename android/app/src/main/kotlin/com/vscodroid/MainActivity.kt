@@ -251,7 +251,7 @@ class MainActivity : AppCompatActivity() {
         val distro = field(R.string.label_distro, settings.distro)
         val port = field(R.string.label_port, settings.port.toString(), numeric = true)
         val folder = field(R.string.label_folder, settings.folder)
-        val prefix = field(R.string.label_launch_prefix, settings.launchPrefix)
+        val template = field(R.string.label_launch_template, settings.launchTemplate)
         val hostSetup = field(R.string.label_host_setup, settings.hostSetup)
         val command = field(R.string.label_server_command, settings.serverCommand)
         val stopPattern = field(R.string.label_stop_pattern, settings.stopPattern)
@@ -279,13 +279,13 @@ class MainActivity : AppCompatActivity() {
             when {
                 portValue == null || portValue !in 1024..65535 ->
                     Toast.makeText(this, R.string.settings_port_invalid, Toast.LENGTH_LONG).show()
-                distro.text.isBlank() || prefix.text.isBlank() || command.text.isBlank() ->
+                distro.text.isBlank() || template.text.isBlank() || command.text.isBlank() ->
                     Toast.makeText(this, R.string.settings_required, Toast.LENGTH_LONG).show()
                 else -> {
                     settings.distro = distro.text.toString()
                     settings.port = portValue
                     settings.folder = folder.text.toString().ifBlank { ChrootSettings.DEFAULT_FOLDER }
-                    settings.launchPrefix = prefix.text.toString()
+                    settings.launchTemplate = template.text.toString()
                     settings.hostSetup = hostSetup.text.toString()
                     settings.serverCommand = command.text.toString()
                     settings.stopPattern = stopPattern.text.toString()

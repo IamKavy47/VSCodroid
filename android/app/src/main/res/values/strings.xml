@@ -30,22 +30,22 @@
     <string name="label_distro">chroot-distro container name</string>
     <string name="label_port">Port (1024-65535)</string>
     <string name="label_folder">Folder to open (a path inside the chroot)</string>
-    <string name="label_launch_prefix">Launch prefix (runs as root, ends by entering the chroot)</string>
+    <string name="label_launch_template">Launch command (runs as root; {command} is the server command)</string>
     <string name="label_host_setup">Host shell setup (runs just before the launch prefix)</string>
     <string name="label_server_command">Server command (runs inside the chroot)</string>
     <string name="label_stop_pattern">Stop pattern (regular expression for pkill -f)</string>
-    <string name="settings_placeholders_note">Placeholders: {distro} {port} {token} {folder}. The access token is generated for you and never shown in the log.</string>
+    <string name="settings_placeholders_note">Placeholders: {distro} {port} {token} {folder} {command}. The access token is generated for you and never shown in the log.</string>
     <string name="settings_saved">Saved. Restart the server to apply the changes.</string>
     <string name="settings_reset_done">Defaults restored. Restart the server to apply them.</string>
     <string name="settings_port_invalid">The port must be a number from 1024 to 65535.</string>
-    <string name="settings_required">The container name, launch prefix and server command cannot be empty.</string>
+    <string name="settings_required">The container name, launch command and server command cannot be empty.</string>
 
     <!-- Log and help -->
     <string name="log_title">Server log</string>
     <string name="log_empty">(nothing logged yet)</string>
     <string name="log_copied">Log copied</string>
     <string name="help_title">Setup guide</string>
-    <string name="help_text">1. Root. Grant this app root in Magisk or KernelSU when asked.\n\n2. chroot-distro must work from a root shell. Check that this enters your container:\n    chroot-distro login debian\n\n3. Inside Debian, install the editor server (its release already contains Node, so you do not install Node yourself):\n    apt update &amp;&amp; apt install -y curl ca-certificates tar git python3 python3-venv\n    cd /opt\n    curl -fLO https://github.com/gitpod-io/openvscode-server/releases/download/openvscode-server-v1.109.5/openvscode-server-v1.109.5-linux-arm64.tar.gz\n    tar xzf openvscode-server-v1.109.5-linux-arm64.tar.gz\n    mv openvscode-server-v1.109.5-linux-arm64 openvscode-server\n\n4. Check Settings (container name, folder) and tap Start. Look in the server log if it does not come up.\n\nThe full guide is docs/CHROOT.md in the repository.</string>
+    <string name="help_text">1. Root. Grant this app root in Magisk or KernelSU when asked.\n\n2. chroot-distro must work from a root shell. Check that this enters your container:\n    chroot-distro login debian\n\nThe app runs: chroot-distro command debian '&lt;server command&gt;'\n\n3. Inside Debian, install the editor server (its release already contains Node, so you do not install Node yourself):\n    apt update &amp;&amp; apt install -y curl ca-certificates tar git python3 python3-venv\n    cd /opt\n    curl -fLO https://github.com/gitpod-io/openvscode-server/releases/download/openvscode-server-v1.109.5/openvscode-server-v1.109.5-linux-arm64.tar.gz\n    tar xzf openvscode-server-v1.109.5-linux-arm64.tar.gz\n    mv openvscode-server-v1.109.5-linux-arm64 openvscode-server\n\n4. Check Settings (container name, folder) and tap Start. Look in the server log if it does not come up.\n\nThe full guide is docs/CHROOT.md in the repository.</string>
 
     <!-- Notification -->
     <string name="notification_channel_name">Editor server</string>

@@ -7,7 +7,7 @@ explorer all work on the Debian filesystem directly.
 
 ```
 [ app: WebView + key row ] --http://127.0.0.1:3000--> [ openvscode-server in Debian chroot ]
-        |  su -c "chroot-distro login debian -- sh -c 'exec ...'"          ^
+        |  su -c "chroot-distro command debian 'exec <server command>'"    ^
         +------------------------------------------------------------------+
 ```
 
@@ -68,15 +68,17 @@ start adopts it.
 | Container name | `debian` | `{distro}` |
 | Port | `3000` | `{port}` |
 | Folder | `/root` | `{folder}`, a path **inside** the chroot |
-| Launch prefix | `chroot-distro login {distro} --` | runs as root; must end by entering the chroot |
+| Launch command | `chroot-distro command {distro} {command}` | runs as root on the host; `{command}` is the server command, quoted as one argument |
 | Host shell setup | `export PATH=/data/data/com.termux/files/usr/bin:$PATH` | runs right before the prefix |
 | Server command | `/opt/openvscode-server/bin/openvscode-server --host 127.0.0.1 --port {port} --connection-token {token}` | runs inside the chroot |
 | Stop pattern | `server-main.js.*--port {port}` | regex used by `pkill -f` |
 
-The launch line the app runs is:
+This targets chroot-distro 2.x (the Magisk module by YasserNull), whose `command` takes exactly
+two arguments: the container and **one quoted command string**, run with `su - root -c` inside
+the chroot. It has no `--` separator, and `login` takes no command. The launch line the app runs is:
 
 ```
-<host setup>; <launch prefix> sh -c 'exec <server command>'
+<host setup>; chroot-distro command debian 'exec <server command>'
 ```
 
 `{token}` is a random 64-character hex string generated on first run and kept in the
@@ -96,6 +98,9 @@ WebView URL, and it is masked in the log.
 ## Troubleshooting
 
 - **"Could not run su"**: the app has not been granted root.
+- **"unknonwn parameters" or "busybox: invalid option -- c"**: the launch command is in the wrong
+  shape for your chroot-distro. Use `chroot-distro command {distro} {command}` (the default).
+  `login` cannot run a command, and `--` is not accepted.
 - **Exits with code 127**: `chroot-distro` is not on the root `PATH`. Fix *Host shell setup*.
 - **Times out after 180 s**: open *Server log*. Usually the server path is wrong, or
   `procps`/the tarball architecture does not match.

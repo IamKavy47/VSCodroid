@@ -29,12 +29,15 @@ class ChrootSettings(context: Context) {
         get() = prefs.getString(KEY_FOLDER, DEFAULT_FOLDER) ?: DEFAULT_FOLDER
         set(value) = prefs.edit { putString(KEY_FOLDER, value.trim()) }
 
-    /** Runs as root on the host and ends in whatever enters the chroot. */
-    var launchPrefix: String
-        get() = prefs.getString(KEY_LAUNCH_PREFIX, DEFAULT_LAUNCH_PREFIX) ?: DEFAULT_LAUNCH_PREFIX
-        set(value) = prefs.edit { putString(KEY_LAUNCH_PREFIX, value.trim()) }
+    /**
+     * The host command that runs one command inside the chroot. `{command}` stands for the
+     * server command, already quoted as a single argument.
+     */
+    var launchTemplate: String
+        get() = prefs.getString(KEY_LAUNCH_TEMPLATE, DEFAULT_LAUNCH_TEMPLATE) ?: DEFAULT_LAUNCH_TEMPLATE
+        set(value) = prefs.edit { putString(KEY_LAUNCH_TEMPLATE, value.trim()) }
 
-    /** Shell snippet run on the host just before [launchPrefix], for PATH and the like. */
+    /** Shell snippet run on the host just before [launchTemplate], for PATH and the like. */
     var hostSetup: String
         get() = prefs.getString(KEY_HOST_SETUP, DEFAULT_HOST_SETUP) ?: DEFAULT_HOST_SETUP
         set(value) = prefs.edit { putString(KEY_HOST_SETUP, value.trim()) }
@@ -71,7 +74,7 @@ class ChrootSettings(context: Context) {
         port = port,
         token = token,
         folder = folder,
-        launchPrefix = launchPrefix,
+        launchTemplate = launchTemplate,
         hostSetup = hostSetup,
         serverCommand = serverCommand,
         stopPattern = stopPattern,
@@ -87,7 +90,7 @@ class ChrootSettings(context: Context) {
             remove(KEY_DISTRO)
             remove(KEY_PORT)
             remove(KEY_FOLDER)
-            remove(KEY_LAUNCH_PREFIX)
+            remove(KEY_LAUNCH_TEMPLATE)
             remove(KEY_HOST_SETUP)
             remove(KEY_SERVER_COMMAND)
             remove(KEY_STOP_PATTERN)
@@ -99,7 +102,9 @@ class ChrootSettings(context: Context) {
         private const val KEY_DISTRO = "distro"
         private const val KEY_PORT = "port"
         private const val KEY_FOLDER = "folder"
-        private const val KEY_LAUNCH_PREFIX = "launch_prefix"
+        // A new key on purpose: the earlier "launch_prefix" setting had a different shape
+        // (`... login <distro> --`) and must not be read as a template.
+        private const val KEY_LAUNCH_TEMPLATE = "launch_template"
         private const val KEY_HOST_SETUP = "host_setup"
         private const val KEY_SERVER_COMMAND = "server_command"
         private const val KEY_STOP_PATTERN = "stop_pattern"
@@ -110,8 +115,11 @@ class ChrootSettings(context: Context) {
         const val DEFAULT_PORT = 3000
         const val DEFAULT_FOLDER = "/root"
 
-        /** chroot-distro 3.x: `chroot-distro login [OPTIONS] CONTAINER [-- COMMAND ...]`. */
-        const val DEFAULT_LAUNCH_PREFIX = "chroot-distro login {distro} --"
+        /**
+         * chroot-distro 2.x: `chroot-distro command <distro> <command>`, which takes exactly one
+         * quoted command string and runs it through `su - root -c` inside the chroot.
+         */
+        const val DEFAULT_LAUNCH_TEMPLATE = "chroot-distro command {distro} {command}"
 
         /** chroot-distro is usually installed in Termux, whose binaries root does not have on PATH. */
         const val DEFAULT_HOST_SETUP =

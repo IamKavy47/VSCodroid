@@ -39,7 +39,7 @@ data class LaunchConfig(
     val port: Int,
     val token: String,
     val folder: String,
-    val launchPrefix: String,
+    val launchTemplate: String,
     val hostSetup: String,
     val serverCommand: String,
     val stopPattern: String,
@@ -55,20 +55,31 @@ fun placeholderValues(config: LaunchConfig): Map<String, String> = mapOf(
 
 object LaunchCommand {
 
+    private const val COMMAND_PLACEHOLDER = "{command}"
+
     /**
      * The script that starts the editor server.
      *
-     * Shape: `<host setup>; <launch prefix> sh -c 'exec <server command>'`.
-     * The server command is wrapped in `sh -c` and `exec` so it runs as one process
-     * inside the chroot, whatever shell the launch prefix gives it, and so quoting is
-     * decided in one place.
+     * Shape: `<host setup>; <launch template>`, where the template's `{command}` is replaced by
+     * the server command prefixed with `exec` and quoted as one shell word.
+     *
+     * One word, because chroot-distro's `command <distro> <command>` takes exactly one command
+     * string and hands it to `su - root -c` inside the chroot. The `exec` makes the server
+     * replace that inner shell instead of running beside it. If the template has no `{command}`
+     * the quoted command is appended as its last argument.
      */
     fun startScript(config: LaunchConfig): String {
         val values = placeholderValues(config)
         val inner = expandPlaceholders(config.serverCommand, values).trim()
-        val prefix = expandPlaceholders(config.launchPrefix, values).trim()
         val host = expandPlaceholders(config.hostSetup, values).trim()
-        val run = "$prefix sh -c ${shellQuote("exec $inner")}"
+        val quoted = shellQuote("exec $inner")
+        // {command} is filled in last, so nothing inside the server command is expanded twice.
+        val template = expandPlaceholders(config.launchTemplate, values).trim()
+        val run = if (template.contains(COMMAND_PLACEHOLDER)) {
+            template.replace(COMMAND_PLACEHOLDER, quoted)
+        } else {
+            "$template $quoted"
+        }
         return if (host.isEmpty()) run else "$host; $run"
     }
 
